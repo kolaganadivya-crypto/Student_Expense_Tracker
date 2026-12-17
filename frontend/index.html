@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Expense Tracker</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Header Section -->
+  <header class="navbar">
+    <div class="container navbar-content">
+      <div class="brand">
+        <div class="brand-icon">🎓</div>
+        <div>
+          <h1 class="brand-title">Student Expense Tracker</h1>
+          <p class="brand-subtitle">Smart & simple budgeting for college life</p>
+        </div>
+      </div>
+      <div class="nav-controls">
+        <button id="open-settings-btn" class="btn btn-settings" title="Settings (Country, Currency & Monthly Budget)">
+          <span>⚙️</span>
+          <span>Settings</span>
+        </button>
+        <div class="nav-tag" id="nav-currency-tag" title="Active Country & Currency">
+          <span id="nav-country-flag">🇮🇳</span>
+          <span id="nav-currency-info">India (₹ INR)</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="container main-content">
+
+    <!-- Overview / Stats Cards (5 Key Metrics) -->
+    <section class="stats-grid" aria-label="Expense Summary">
+      <div class="stat-card">
+        <div class="stat-icon-wrapper money-icon">💵</div>
+        <div class="stat-details">
+          <p class="stat-label">Total Spent</p>
+          <h2 class="stat-value" id="stat-total">₹0.00</h2>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon-wrapper budget-icon">🎯</div>
+        <div class="stat-details">
+          <p class="stat-label">Monthly Budget</p>
+          <h2 class="stat-value" id="stat-budget">₹10,000.00</h2>
+        </div>
+      </div>
+
+      <div class="stat-card" id="stat-card-remaining">
+        <div class="stat-icon-wrapper remaining-icon" id="remaining-icon-wrapper">💰</div>
+        <div class="stat-details">
+          <p class="stat-label">Remaining Budget</p>
+          <h2 class="stat-value" id="stat-remaining">₹10,000.00</h2>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon-wrapper count-icon">🧾</div>
+        <div class="stat-details">
+          <p class="stat-label">Total Expenses</p>
+          <h2 class="stat-value" id="stat-count">0</h2>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon-wrapper top-icon">🏷️</div>
+        <div class="stat-details">
+          <p class="stat-label">Top Category</p>
+          <h2 class="stat-value" id="stat-top-category">None</h2>
+        </div>
+      </div>
+    </section>
+
+    <!-- Two-Column Layout: Form on Left, List on Right -->
+    <div class="content-grid">
+
+      <!-- Left Column: Add / Edit Expense Form -->
+      <aside class="panel form-panel">
+        <div class="panel-header">
+          <h2 class="panel-title" id="form-heading">Add New Expense</h2>
+          <p class="panel-subtitle">Record your daily campus spending</p>
+        </div>
+
+        <form id="expense-form" class="expense-form" novalidate>
+          <!-- Hidden input storing ID when editing -->
+          <input type="hidden" id="expense-id" value="">
+
+          <!-- Amount Field -->
+          <div class="form-group">
+            <label for="amount">Amount (<span id="form-currency-symbol">₹</span>) <span class="required">*</span></label>
+            <div class="input-with-prefix">
+              <span class="currency-symbol" id="input-currency-symbol">₹</span>
+              <input 
+                type="number" 
+                id="amount" 
+                name="amount" 
+                placeholder="0.00" 
+                step="0.01" 
+                min="0.01" 
+                required
+              >
+            </div>
+            <small class="field-error" id="amount-error"></small>
+          </div>
+
+          <!-- Category Field -->
+          <div class="form-group">
+            <label for="category">Category <span class="required">*</span></label>
+            <select id="category" name="category" required>
+              <option value="" disabled selected>Select category...</option>
+              <option value="Food & Dining">🍔 Food & Dining</option>
+              <option value="Books & Supplies">📚 Books & Supplies</option>
+              <option value="Rent & Housing">🏠 Rent & Housing</option>
+              <option value="Transportation">🚌 Transportation</option>
+              <option value="Entertainment">🎬 Entertainment</option>
+              <option value="Personal Care">🧴 Personal Care</option>
+              <option value="Tuition & Fees">🎓 Tuition & Fees</option>
+              <option value="Other">💡 Other</option>
+            </select>
+            <small class="field-error" id="category-error"></small>
+          </div>
+
+          <!-- Date Field -->
+          <div class="form-group">
+            <label for="date">Date <span class="required">*</span></label>
+            <input type="date" id="date" name="date" required>
+            <small class="field-error" id="date-error"></small>
+          </div>
+
+          <!-- Description Field -->
+          <div class="form-group">
+            <label for="description">Description <span class="required">*</span></label>
+            <input 
+              type="text" 
+              id="description" 
+              name="description" 
+              placeholder="e.g., Chemistry textbook, Campus lunch" 
+              maxlength="150"
+              required
+            >
+            <small class="field-error" id="description-error"></small>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="form-actions">
+            <button type="submit" id="submit-btn" class="btn btn-primary">
+              <span id="btn-icon">+</span>
+              <span id="btn-text">Add Expense</span>
+            </button>
+            <button type="button" id="cancel-btn" class="btn btn-secondary hidden">
+              Cancel
+            </button>
+          </div>
+        </form>
+      </aside>
+
+      <!-- Right Column: Expense List & Filters -->
+      <section class="panel list-panel">
+        <div class="panel-header list-header">
+          <div>
+            <h2 class="panel-title">Expense History</h2>
+            <p class="panel-subtitle">Review, filter, edit, or delete past items</p>
+          </div>
+
+          <!-- Filter Controls -->
+          <div class="filter-wrapper">
+            <label for="category-filter" class="filter-label">Filter:</label>
+            <select id="category-filter" class="filter-select">
+              <option value="All">All Categories</option>
+              <option value="Food & Dining">Food & Dining</option>
+              <option value="Books & Supplies">Books & Supplies</option>
+              <option value="Rent & Housing">Rent & Housing</option>
+              <option value="Transportation">Transportation</option>
+              <option value="Entertainment">Entertainment</option>
+              <option value="Personal Care">Personal Care</option>
+              <option value="Tuition & Fees">Tuition & Fees</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Expense Table Container -->
+        <div class="table-container">
+          <table class="expense-table" id="expense-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Description</th>
+                <th>Category</th>
+                <th class="text-right">Amount</th>
+                <th class="text-center">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="expense-tbody">
+              <!-- Dynamically populated via JavaScript -->
+            </tbody>
+          </table>
+
+          <!-- Empty State (Shown when 0 expenses exist) -->
+          <div id="empty-state" class="empty-state hidden">
+            <div class="empty-icon">💸</div>
+            <h3>No expenses found</h3>
+            <p>You haven't recorded any expenses yet or no items match this category.</p>
+          </div>
+
+          <!-- Loading State -->
+          <div id="loading-state" class="loading-state">
+            <div class="spinner"></div>
+            <p>Loading expenses from server...</p>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Settings Modal (Country, Currency & Monthly Budget) -->
+  <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+    <div class="modal-card settings-modal-card">
+      <div class="settings-modal-header">
+        <div class="settings-modal-title-wrap">
+          <span class="settings-title-icon">⚙️</span>
+          <div>
+            <h3 class="modal-title" id="settings-modal-title">Preferences & Budget</h3>
+            <p class="modal-subtitle">Choose your country, currency format, and monthly budget</p>
+          </div>
+        </div>
+        <button id="close-settings-x" class="close-x-btn" aria-label="Close settings">&times;</button>
+      </div>
+
+      <form id="settings-form" class="settings-form" novalidate>
+        <!-- Country Selection -->
+        <div class="form-group">
+          <label for="settings-country">Country <span class="required">*</span></label>
+          <select id="settings-country" name="country" required>
+            <option value="India">🇮🇳 India</option>
+            <option value="United States">🇺🇸 United States</option>
+            <option value="United Kingdom">🇬🇧 United Kingdom</option>
+            <option value="European Union">🇪🇺 European Union</option>
+            <option value="Japan">🇯🇵 Japan</option>
+            <option value="Canada">🇨🇦 Canada</option>
+            <option value="Australia">🇦🇺 Australia</option>
+          </select>
+          <div class="settings-currency-preview-box">
+            <span>Currency:</span>
+            <strong id="settings-currency-preview">INR (₹)</strong>
+          </div>
+        </div>
+
+        <!-- Monthly Budget -->
+        <div class="form-group">
+          <label for="settings-budget">Monthly Budget <span class="required">*</span></label>
+          <div class="input-with-prefix">
+            <span class="currency-symbol" id="settings-currency-symbol">₹</span>
+            <input 
+              type="number" 
+              id="settings-budget" 
+              name="monthly_budget" 
+              placeholder="10000" 
+              step="1" 
+              min="0" 
+              required
+            >
+          </div>
+          <small class="field-error" id="settings-budget-error"></small>
+        </div>
+
+        <!-- Modal Actions -->
+        <div class="modal-actions">
+          <button type="button" id="cancel-settings-btn" class="btn btn-secondary">Cancel</button>
+          <button type="submit" id="save-settings-btn" class="btn btn-primary">Save Settings</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div id="delete-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-icon">⚠️</div>
+      <h3 class="modal-title">Delete Expense?</h3>
+      <p class="modal-message">
+        Are you sure you want to delete <strong id="delete-item-title">this expense</strong>? This action cannot be undone.
+      </p>
+      <div class="modal-actions">
+        <button id="cancel-delete-btn" class="btn btn-secondary">Cancel</button>
+        <button id="confirm-delete-btn" class="btn btn-danger">Yes, Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container footer-content">
+      <p>Built for learning full-stack web development with HTML, CSS, JavaScript, Flask & SQLite.</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
